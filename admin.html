@@ -11,77 +11,152 @@
   <div class="bg-glow bg-glow-1"></div>
   <div class="bg-glow bg-glow-2"></div>
 
-  <header class="site-header">
-    <h1>🛠️ Admin Panel</h1>
-    <nav>
-      <a href="index.html">🏠 Home</a>
-    </nav>
-  </header>
-
-  <main>
-    <!-- ============ KEY GENERATOR ============ -->
-    <section class="admin-section">
-      <h2>🔑 Access Keys</h2>
-      <p class="admin-hint">Generate keys for users. Each key unlocks the site once entered on the front page.</p>
-
-      <form id="key-gen-form" class="admin-form">
-        <label>
-          Number of keys to generate
-          <input type="number" id="key-count" min="1" max="100" value="1" />
-        </label>
-        <button type="submit" class="btn-primary">🔑 Generate</button>
+  <!-- Admin password gate -->
+  <div id="admin-gate" class="lock-gate">
+    <div class="lock-card">
+      <div class="lock-icon">🛡️</div>
+      <h2>Admin Access</h2>
+      <p>Enter the admin password.</p>
+      <form id="admin-form" class="key-form">
+        <input type="password" id="admin-pass" placeholder="Password..." autocomplete="off" />
+        <button type="submit" class="btn-primary">🔓 Enter</button>
       </form>
+      <p id="admin-error" class="key-error hidden">Wrong password ❌</p>
+    </div>
+  </div>
 
-      <div id="key-output" class="key-output hidden">
-        <p class="key-output-label">Generated keys (click to copy):</p>
-        <div id="key-output-list" class="key-output-list"></div>
-      </div>
+  <div id="admin-content" class="hidden">
+    <header class="site-header">
+      <h1>🛠️ Admin Panel</h1>
+      <nav>
+        <a href="index.html">🏠 Home</a>
+        <button class="nav-btn" id="logout-btn">🚪 Lock</button>
+      </nav>
+    </header>
 
-      <div id="key-manage" class="key-manage"></div>
-    </section>
+    <main>
+      <!-- Stats dashboard -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-num" id="stat-files">0</span>
+          <span class="stat-label">📄 Total Files</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-keys">0</span>
+          <span class="stat-label">🔑 Total Keys</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-today">0</span>
+          <span class="stat-label">📅 Files Today</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-keys-today">0</span>
+          <span class="stat-label">🆕 Keys Today</span>
+        </div>
+      </section>
 
-    <!-- ============ FILE UPLOAD ============ -->
-    <section class="admin-section">
-      <h2>📤 Upload Cookie File</h2>
-      <form id="upload-form" class="admin-form">
-        <label>
-          Service
-          <select id="service-select">
-            <option value="netflix">🎬 Netflix</option>
-            <option value="crunchyroll">🍥 Crunchyroll</option>
-            <option value="primevideo">📺 Prime Video</option>
-            <option value="hbomax">🎭 HBO Max</option>
-            <option value="spotify">🎵 Spotify</option>
-            <option value="disneyplus">🏰 Disney+</option>
-          </select>
-        </label>
+      <!-- Backup / restore -->
+      <section class="admin-section">
+        <h2>📦 Backup & Restore</h2>
+        <p class="admin-hint">Export everything to a JSON file, or import a previous backup.</p>
+        <div class="backup-row">
+          <button id="export-btn" class="btn-primary">📦 Export All</button>
+          <label class="btn-ghost file-label">
+            📥 Import
+            <input type="file" id="import-input" accept="application/json" hidden />
+          </label>
+        </div>
+      </section>
 
-        <label>
-          Upload .txt file
-          <input type="file" id="file-input" accept=".txt" />
-        </label>
+      <!-- Announcement + updates -->
+      <section class="admin-section">
+        <h2>📣 Announcement & Updates</h2>
+        <form id="announcement-form" class="admin-form">
+          <label>
+            Announcement banner (leave empty to hide)
+            <input type="text" id="announcement-input" placeholder="🎉 New Spotify cookies added today!" />
+          </label>
+          <button type="submit" class="btn-primary">💾 Save Announcement</button>
+        </form>
 
-        <div class="divider"><span>or</span></div>
+        <div class="divider"><span>update log</span></div>
 
-        <label>
-          Paste a link
-          <input type="url" id="link-input" placeholder="https://..." />
-        </label>
+        <form id="update-form" class="admin-form">
+          <label>
+            New update entry
+            <input type="text" id="update-input" placeholder="Added 20 fresh Netflix cookies" />
+          </label>
+          <button type="submit" class="btn-primary">➕ Post Update</button>
+        </form>
+        <div id="updates-admin-list" class="admin-list updates-admin-list"></div>
+      </section>
 
-        <button type="submit" class="btn-primary">➕ Add</button>
-      </form>
-    </section>
+      <!-- Key generator -->
+      <section class="admin-section">
+        <h2>🔑 Access Keys</h2>
+        <p class="admin-hint">Generate keys for users. Each key unlocks the site once entered on the front page.</p>
+        <form id="key-gen-form" class="admin-form">
+          <label>
+            Number of keys to generate
+            <input type="number" id="key-count" min="1" max="100" value="1" />
+          </label>
+          <button type="submit" class="btn-primary">🔑 Generate</button>
+        </form>
+        <div id="key-output" class="key-output hidden">
+          <p class="key-output-label">Generated keys (click to copy):</p>
+          <div id="key-output-list" class="key-output-list"></div>
+        </div>
+        <div class="bulk-bar">
+          <label class="checkbox-label"><input type="checkbox" id="key-select-all" /> Select all</label>
+          <button id="key-delete-selected" class="btn-danger">🗑️ Delete Selected</button>
+        </div>
+        <div id="key-manage" class="key-manage"></div>
+      </section>
 
-    <!-- ============ FILE MANAGE ============ -->
-    <section class="admin-section">
-      <h2>🗂️ Manage Files</h2>
-      <div id="admin-list" class="admin-list"></div>
-    </section>
-  </main>
+      <!-- File upload -->
+      <section class="admin-section">
+        <h2>📤 Upload Cookie Files</h2>
+        <p class="admin-hint">Drop one or many .txt files at once, or paste a link.</p>
+        <form id="upload-form" class="admin-form">
+          <label>
+            Service
+            <select id="service-select">
+              <option value="netflix">Netflix</option>
+              <option value="crunchyroll">Crunchyroll</option>
+              <option value="primevideo">Prime Video</option>
+              <option value="hbomax">HBO Max</option>
+              <option value="spotify">Spotify</option>
+              <option value="disneyplus">Disney+</option>
+            </select>
+          </label>
+          <label>
+            Upload .txt files (multiple allowed)
+            <input type="file" id="file-input" accept=".txt" multiple />
+          </label>
+          <div class="divider"><span>or</span></div>
+          <label>
+            Paste a link
+            <input type="url" id="link-input" placeholder="https://..." />
+          </label>
+          <button type="submit" class="btn-primary">➕ Add</button>
+        </form>
+      </section>
 
-  <footer class="site-footer">
-    <p>Made with 💜 &nbsp;·&nbsp; <span id="year"></span></p>
-  </footer>
+      <!-- File manage -->
+      <section class="admin-section">
+        <h2>🗂️ Manage Files</h2>
+        <div class="bulk-bar">
+          <label class="checkbox-label"><input type="checkbox" id="file-select-all" /> Select all</label>
+          <button id="file-delete-selected" class="btn-danger">🗑️ Delete Selected</button>
+        </div>
+        <div id="admin-list" class="admin-list"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Made with 💜 &nbsp;·&nbsp; <span id="year"></span></p>
+    </footer>
+  </div>
 
   <script src="js/admin.js"></script>
 </body>
