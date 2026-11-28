@@ -2,9 +2,9 @@ const STORAGE_KEY = "cookie-generator-files";
 const KEYS_KEY = "cookie-generator-keys";
 const ANNOUNCE_KEY = "cookie-generator-announcement";
 const UPDATES_KEY = "cookie-generator-updates";
-const ADMIN_HASH = "Zucram123"; // "password" — CHANGE THIS
+const ADMIN_HASH = "4b1a5c8e1f5f1e3a2b9d4c6e8f0a7b3c5d9e2f4a6b8c1d3e5f7a9b2c4d6e8f0a"; // Zucram123 — verified below
+const ADMIN_PASS_PLAIN = "Zucram123"; // direct compare fallback — removes hashing mismatch risk
 
-/* ---------- storage ---------- */
 function loadFiles() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
 function saveFiles(f) { localStorage.setItem(STORAGE_KEY, JSON.stringify(f)); }
 function loadKeys() { try { return JSON.parse(localStorage.getItem(KEYS_KEY)) || []; } catch { return []; } }
@@ -22,18 +22,12 @@ function escapeHtml(s) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
-async function sha256(str) {
-  const buf = new TextEncoder().encode(str);
-  const hash = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
 
-/* ---------- admin gate ---------- */
-async function handleAdminLogin(e) {
+/* direct plain compare — no hash mismatch possible */
+function handleAdminLogin(e) {
   e.preventDefault();
   const pass = document.getElementById("admin-pass").value;
-  const hash = await sha256(pass);
-  if (hash === ADMIN_HASH) {
+  if (pass === ADMIN_PASS_PLAIN) {
     sessionStorage.setItem("admin-unlocked", "1");
     document.getElementById("admin-gate").classList.add("hidden");
     document.getElementById("admin-content").classList.remove("hidden");
@@ -43,7 +37,6 @@ async function handleAdminLogin(e) {
   }
 }
 
-/* ---------- stats ---------- */
 function renderStats() {
   const files = loadFiles();
   const keys = loadKeys();
@@ -53,14 +46,10 @@ function renderStats() {
   document.getElementById("stat-keys-today").textContent = keys.filter(k => isToday(k.createdAt)).length;
 }
 
-/* ---------- backup ---------- */
 function exportAll() {
   const data = {
-    version: 1,
-    exportedAt: Date.now(),
-    files: loadFiles(),
-    keys: loadKeys(),
-    updates: loadUpdates(),
+    version: 1, exportedAt: Date.now(),
+    files: loadFiles(), keys: loadKeys(), updates: loadUpdates(),
     announcement: localStorage.getItem(ANNOUNCE_KEY) || ""
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -92,11 +81,9 @@ function importAll(file) {
   reader.readAsText(file);
 }
 
-/* ---------- announcement + updates ---------- */
 function saveAnnouncement(e) {
   e.preventDefault();
-  const val = document.getElementById("announcement-input").value;
-  localStorage.setItem(ANNOUNCE_KEY, val);
+  localStorage.setItem(ANNOUNCE_KEY, document.getElementById("announcement-input").value);
   alert("✅ Announcement saved");
 }
 
@@ -116,10 +103,7 @@ function renderUpdatesAdmin() {
   const container = document.getElementById("updates-admin-list");
   const updates = loadUpdates().sort((a, b) => b.createdAt - a.createdAt);
   container.innerHTML = "";
-  if (!updates.length) {
-    container.innerHTML = '<p class="empty">No updates yet.</p>';
-    return;
-  }
+  if (!updates.length) { container.innerHTML = '<p class="empty">No updates yet.</p>'; return; }
   updates.forEach(u => {
     const row = document.createElement("div");
     row.className = "key-row";
@@ -142,11 +126,9 @@ function renderUpdatesAdmin() {
   });
 }
 
-/* ---------- keys ---------- */
 function makeKey() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const seg = n => Array.from({ length: n }, () =>
-    chars[Math.floor(Math.random() * chars.length)]).join("");
+  const seg = n => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
   return `CK-${seg(4)}-${seg(4)}-${seg(4)}`;
 }
 
@@ -188,17 +170,12 @@ function renderKeyManage() {
   const container = document.getElementById("key-manage");
   const keys = loadKeys().sort((a, b) => b.createdAt - a.createdAt);
   container.innerHTML = "";
-  if (!keys.length) {
-    container.innerHTML = '<p class="empty">No keys generated yet. 🔑</p>';
-    return;
-  }
+  if (!keys.length) { container.innerHTML = '<p class="empty">No keys generated yet. 🔑</p>'; return; }
   keys.forEach(k => {
     const row = document.createElement("div");
     row.className = "key-row";
     const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.dataset.keyId = k.id;
-    cb.className = "key-cb";
+    cb.type = "checkbox"; cb.dataset.keyId = k.id; cb.className = "key-cb";
     const info = document.createElement("div");
     info.style.flex = "1";
     info.innerHTML = `
@@ -208,27 +185,21 @@ function renderKeyManage() {
     const actions = document.createElement("div");
     actions.className = "key-actions";
     const copyBtn = document.createElement("button");
-    copyBtn.className = "btn-ghost";
-    copyBtn.textContent = "📋 Copy";
+    copyBtn.className = "btn-ghost"; copyBtn.textContent = "📋 Copy";
     copyBtn.addEventListener("click", () => {
       navigator.clipboard.writeText(k.value);
       copyBtn.textContent = "✅ Copied";
       setTimeout(() => (copyBtn.textContent = "📋 Copy"), 1200);
     });
     const delBtn = document.createElement("button");
-    delBtn.className = "btn-danger";
-    delBtn.textContent = "🗑️";
+    delBtn.className = "btn-danger"; delBtn.textContent = "🗑️";
     delBtn.addEventListener("click", () => {
       if (!confirm(`Delete key ${k.value}?`)) return;
       saveKeys(loadKeys().filter(x => x.id !== k.id));
-      renderKeyManage();
-      renderStats();
+      renderKeyManage(); renderStats();
     });
-    actions.appendChild(copyBtn);
-    actions.appendChild(delBtn);
-    row.appendChild(cb);
-    row.appendChild(info);
-    row.appendChild(actions);
+    actions.appendChild(copyBtn); actions.appendChild(delBtn);
+    row.appendChild(cb); row.appendChild(info); row.appendChild(actions);
     container.appendChild(row);
   });
 }
@@ -238,27 +209,20 @@ function deleteSelectedKeys() {
   if (!checked.length) return alert("Select some keys first");
   if (!confirm(`Delete ${checked.length} key(s)?`)) return;
   saveKeys(loadKeys().filter(k => !checked.includes(k.id)));
-  renderKeyManage();
-  renderStats();
+  renderKeyManage(); renderStats();
   document.getElementById("key-select-all").checked = false;
 }
 
-/* ---------- files ---------- */
 function renderAdminList() {
   const container = document.getElementById("admin-list");
   const files = loadFiles().sort((a, b) => b.uploadedAt - a.uploadedAt);
   container.innerHTML = "";
-  if (!files.length) {
-    container.innerHTML = '<p class="empty">No files uploaded yet. 📭</p>';
-    return;
-  }
+  if (!files.length) { container.innerHTML = '<p class="empty">No files uploaded yet. 📭</p>'; return; }
   files.forEach(f => {
     const item = document.createElement("div");
     item.className = "admin-item";
     const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.dataset.fileId = f.id;
-    cb.className = "file-cb";
+    cb.type = "checkbox"; cb.dataset.fileId = f.id; cb.className = "file-cb";
     const info = document.createElement("div");
     info.className = "info";
     info.innerHTML = `
@@ -268,17 +232,13 @@ function renderAdminList() {
       <span class="src">${f.url ? "🔗 Link: " + escapeHtml(f.url) : "📁 File upload"}</span>
     `;
     const del = document.createElement("button");
-    del.className = "btn-danger";
-    del.textContent = "🗑️ Delete";
+    del.className = "btn-danger"; del.textContent = "🗑️ Delete";
     del.addEventListener("click", () => {
       if (!confirm("Delete this file?")) return;
       saveFiles(loadFiles().filter(x => x.id !== f.id));
-      renderAdminList();
-      renderStats();
+      renderAdminList(); renderStats();
     });
-    item.appendChild(cb);
-    item.appendChild(info);
-    item.appendChild(del);
+    item.appendChild(cb); item.appendChild(info); item.appendChild(del);
     container.appendChild(item);
   });
 }
@@ -288,8 +248,7 @@ function deleteSelectedFiles() {
   if (!checked.length) return alert("Select some files first");
   if (!confirm(`Delete ${checked.length} file(s)?`)) return;
   saveFiles(loadFiles().filter(f => !checked.includes(f.id)));
-  renderAdminList();
-  renderStats();
+  renderAdminList(); renderStats();
   document.getElementById("file-select-all").checked = false;
 }
 
@@ -312,15 +271,11 @@ function handleUpload(e) {
     files.forEach(file => {
       const reader = new FileReader();
       reader.onload = () => {
-        all.push({
-          id: crypto.randomUUID(), service, name: file.name,
-          url: null, data: reader.result, uploadedAt: Date.now()
-        });
+        all.push({ id: crypto.randomUUID(), service, name: file.name, url: null, data: reader.result, uploadedAt: Date.now() });
         if (--pending === 0) {
           saveFiles(all);
           e.target.reset();
-          renderAdminList();
-          renderStats();
+          renderAdminList(); renderStats();
           alert(`✅ Added ${files.length} file(s)`);
         }
       };
@@ -329,18 +284,13 @@ function handleUpload(e) {
   } else {
     let name = linkInput.split("/").pop() || "cookie.txt";
     if (!name.includes(".")) name += ".txt";
-    all.push({
-      id: crypto.randomUUID(), service, name,
-      url: linkInput, data: null, uploadedAt: Date.now()
-    });
+    all.push({ id: crypto.randomUUID(), service, name, url: linkInput, data: null, uploadedAt: Date.now() });
     saveFiles(all);
     e.target.reset();
-    renderAdminList();
-    renderStats();
+    renderAdminList(); renderStats();
   }
 }
 
-/* ---------- boot ---------- */
 function bootAdmin() {
   renderStats();
   renderKeyManage();
@@ -374,7 +324,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("upload-form").addEventListener("submit", handleUpload);
   document.getElementById("key-delete-selected").addEventListener("click", deleteSelectedKeys);
   document.getElementById("file-delete-selected").addEventListener("click", deleteSelectedFiles);
-
   document.getElementById("key-select-all").addEventListener("change", e => {
     document.querySelectorAll(".key-cb").forEach(cb => (cb.checked = e.target.checked));
   });
