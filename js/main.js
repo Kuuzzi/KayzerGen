@@ -34,7 +34,16 @@ function renderResults(service) {
     .sort((a, b) => b.uploadedAt - a.uploadedAt)
     .slice(0, 5);
 
-  title.textContent = service.charAt(0).toUpperCase() + service.slice(1) + " — Latest Files";
+  const labels = {
+    netflix: "🎬 Netflix",
+    crunchyroll: "🍥 Crunchyroll",
+    primevideo: "📺 Prime Video",
+    hbomax: "🎭 HBO Max",
+    spotify: "🎵 Spotify",
+    disneyplus: "🏰 Disney+"
+  };
+
+  title.textContent = (labels[service] || service) + " — Latest Files";
   list.innerHTML = "";
 
   if (!files.length) {
@@ -52,13 +61,13 @@ function renderResults(service) {
     const meta = document.createElement("div");
     meta.className = "meta";
     meta.innerHTML = `
-      <span class="name">${escapeHtml(f.name)}</span>
-      <span class="date">Uploaded: ${formatDate(f.uploadedAt)}</span>
+      <span class="name">📄 ${escapeHtml(f.name)}</span>
+      <span class="date">🕒 Uploaded: ${formatDate(f.uploadedAt)}</span>
     `;
 
     const btn = document.createElement("a");
     btn.className = "btn-primary";
-    btn.textContent = "Download";
+    btn.textContent = "⬇️ Download";
     btn.href = f.url || f.data || "#";
     btn.target = "_blank";
     btn.rel = "noopener";
@@ -85,7 +94,6 @@ function escapeHtml(s) {
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  // Tutorial link
   const tut = document.getElementById("tutorial-link");
   if (TUTORIAL_URL) {
     tut.href = TUTORIAL_URL;
@@ -94,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tut.title = "Tutorial link not set yet";
     tut.addEventListener("click", e => {
       e.preventDefault();
-      alert("Tutorial link not set yet.");
+      alert("Tutorial link not set yet. 📖");
     });
   }
 
@@ -103,11 +111,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".service-card").forEach(card => {
     card.addEventListener("click", () => {
       renderResults(card.dataset.service);
-      document.getElementById("result-panel").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("result-panel").scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 
-  // Telegram popup — once per session
   const popup = document.getElementById("tg-popup");
   if (!sessionStorage.getItem("tg-popup-seen")) {
     popup.classList.remove("hidden");
