@@ -16,13 +16,19 @@ function formatDate(ts) {
   return new Date(ts).toLocaleString();
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
 function renderAdminList() {
   const container = document.getElementById("admin-list");
   const files = loadFiles().sort((a, b) => b.uploadedAt - a.uploadedAt);
   container.innerHTML = "";
 
   if (!files.length) {
-    container.innerHTML = '<p class="empty">No files uploaded yet.</p>';
+    container.innerHTML = '<p class="empty">No files uploaded yet. 📭</p>';
     return;
   }
 
@@ -34,16 +40,16 @@ function renderAdminList() {
     info.className = "info";
     info.innerHTML = `
       <span class="tag">${escapeHtml(f.service)}</span>
-      <span class="name">${escapeHtml(f.name)}</span>
-      <span class="date">Uploaded: ${formatDate(f.uploadedAt)}</span>
-      <span class="src">${f.url ? "Link: " + escapeHtml(f.url) : "File upload"}</span>
+      <span class="name">📄 ${escapeHtml(f.name)}</span>
+      <span class="date">🕒 Uploaded: ${formatDate(f.uploadedAt)}</span>
+      <span class="src">${f.url ? "🔗 Link: " + escapeHtml(f.url) : "📁 File upload"}</span>
     `;
 
     const del = document.createElement("button");
     del.className = "btn-danger";
-    del.textContent = "Delete";
+    del.textContent = "🗑️ Delete";
     del.addEventListener("click", () => {
-      if (!confirm("Delete this file?")) return;
+      if (!confirm("Delete this file? 🗑️")) return;
       const remaining = loadFiles().filter(x => x.id !== f.id);
       saveFiles(remaining);
       renderAdminList();
@@ -55,15 +61,8 @@ function renderAdminList() {
   });
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("year").textContent = new Date().getFullYear();
-
   renderAdminList();
 
   const form = document.getElementById("upload-form");
@@ -73,11 +72,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const service = document.getElementById("service-select").value;
     const fileInput = document.getElementById("file-input");
     const linkInput = document.getElementById("link-input").value.trim();
-
     const file = fileInput.files[0];
 
     if (!file && !linkInput) {
-      alert("Upload a .txt file or paste a link.");
+      alert("Upload a .txt file or paste a link. 📎");
       return;
     }
 
@@ -86,13 +84,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (file) {
       const reader = new FileReader();
       reader.onload = () => {
-        const dataUrl = reader.result;
         files.push({
           id: crypto.randomUUID(),
           service,
           name: file.name,
           url: null,
-          data: dataUrl,
+          data: reader.result,
           uploadedAt: Date.now()
         });
         saveFiles(files);
