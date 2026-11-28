@@ -1,24 +1,56 @@
 const STORAGE_KEY = "cookie-generator-files";
 const KEYS_KEY = "cookie-generator-keys";
-const UNLOCK_KEY = "cookie-generator-unlocked"; // sessionStorage now
+const UNLOCK_KEY = "cookie-generator-unlocked";
 const ANNOUNCE_KEY = "cookie-generator-announcement";
 const UPDATES_KEY = "cookie-generator-updates";
 const TUTORIAL_URL = ""; // <-- paste your tutorial link here
 const TELEGRAM = "https://t.me/kayzerprems";
 
+/* ============================================================
+   SHARED DATA — fetched from data/cookies.json on the repo.
+   This is what makes keys + files work on EVERY device.
+   If the file is missing, falls back to localStorage.
+   ============================================================ */
+const SHARED_JSON_URL = "data/cookies.json";
+let SHARED_DATA = null;
+let SHARED_LOADED = false;
+
+async function loadSharedData() {
+  if (SHARED_LOADED) return SHARED_DATA;
+  SHARED_LOADED = true;
+  try {
+    const res = await fetch(SHARED_JSON_URL + "?v=" + Date.now());
+    if (res.ok) SHARED_DATA = await res.json();
+  } catch (e) {
+    SHARED_DATA = null;
+  }
+  return SHARED_DATA;
+}
+
+/* ---------- loaders (shared first, then localStorage) ---------- */
 function loadFiles() {
+  if (SHARED_DATA && Array.isArray(SHARED_DATA.files) && SHARED_DATA.files.length) {
+    return SHARED_DATA.files;
+  }
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
   catch { return []; }
 }
 function loadKeys() {
+  if (SHARED_DATA && Array.isArray(SHARED_DATA.keys) && SHARED_DATA.keys.length) {
+    return SHARED_DATA.keys;
+  }
   try { return JSON.parse(localStorage.getItem(KEYS_KEY)) || []; }
   catch { return []; }
 }
 function loadUpdates() {
+  if (SHARED_DATA && Array.isArray(SHARED_DATA.updates) && SHARED_DATA.updates.length) {
+    return SHARED_DATA.updates;
+  }
   try { return JSON.parse(localStorage.getItem(UPDATES_KEY)) || []; }
   catch { return []; }
 }
 
+/* ---------- helpers ---------- */
 function formatDate(ts) { return new Date(ts).toLocaleString(); }
 function timeAgo(ts) {
   const diff = Date.now() - ts;
@@ -42,7 +74,7 @@ function escapeHtml(s) {
   }[c]));
 }
 
-/* sessionStorage lock — refresh = re-prompt */
+/* ---------- lock (sessionStorage — refresh = re-prompt) ---------- */
 function isUnlocked() { return sessionStorage.getItem(UNLOCK_KEY) === "1"; }
 function showSite() {
   document.getElementById("lock-gate").classList.add("hidden");
@@ -70,6 +102,7 @@ function handleKeySubmit(e) {
   }
 }
 
+/* ---------- render ---------- */
 function renderCounts() {
   const files = loadFiles();
   const services = ["netflix", "crunchyroll", "primevideo", "hbomax", "spotify", "disneyplus"];
@@ -215,7 +248,10 @@ function renderUpdates() {
 }
 
 function renderAnnouncement() {
-  const text = localStorage.getItem(ANNOUNCE_KEY);
+  let text = localStorage.getItem(ANNOUNCE_KEY);
+  if (SHARED_DATA && typeof SHARED_DATA.announcement === "string" && SHARED_DATA.announcement.trim()) {
+    text = SHARED_DATA.announcement;
+  }
   const el = document.getElementById("announcement");
   if (text && text.trim()) {
     document.getElementById("announcement-text").textContent = text;
@@ -330,6 +366,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("key-form").addEventListener("submit", handleKeySubmit);
 
-  if (isUnlocked()) { showSite(); bootSite(); }
-  else showLock();
+  (async () => {
+    await loadSharedData();
+    if (isUnlocked()) { showSite(); bootSite(); }
+    else showLock();
+  })();
 });
