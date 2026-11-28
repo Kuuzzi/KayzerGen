@@ -12,81 +12,119 @@
   <div class="bg-glow bg-glow-2"></div>
   <div class="bg-glow bg-glow-3"></div>
 
-  <!-- Telegram popup -->
-  <div id="tg-popup" class="popup hidden">
-    <div class="popup-inner">
-      <div class="tg-logo">
-        <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="120" cy="120" r="120" fill="#29A9EB"/>
-          <path d="M54 118l132-51c6-2 11 1 9 9l-22 104c-2 7-6 9-12 5l-33-24-16 15c-2 2-3 3-6 3l3-34 62-56c3-3 0-4-4-1l-77 48-33-10c-7-2-7-7 1-10z" fill="#fff"/>
-        </svg>
-      </div>
-      <h3>For more cookies, visit our Telegram channel</h3>
-      <a class="tg-cta" href="https://t.me/kayzerprems" target="_blank" rel="noopener">
-        Click Here 🚀
+  <!-- ============ LOCK GATE ============ -->
+  <div id="lock-gate" class="lock-gate hidden">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2>Access Required</h2>
+      <p>Enter your access key to continue.</p>
+      <form id="key-form" class="key-form">
+        <input type="text" id="key-input" placeholder="Paste your key here..." autocomplete="off" />
+        <button type="submit" class="btn-primary">🔓 Unlock</button>
+      </form>
+      <p id="key-error" class="key-error hidden">Invalid or expired key ❌</p>
+      <a class="lock-tg" href="https://t.me/kayzerprems" target="_blank" rel="noopener">
+        Need a key? Get one on Telegram 🚀
       </a>
-      <button id="popup-close" class="btn-ghost">Maybe later</button>
     </div>
   </div>
 
-  <header class="site-header">
-    <h1>🍪 Cookie Generator</h1>
-    <nav>
-      <a href="index.html">Home</a>
-      <a id="tutorial-link" href="#" target="_blank" rel="noopener">📖 Tutorial</a>
-    </nav>
-  </header>
+  <!-- ============ MAIN SITE ============ -->
+  <div id="site-content" class="hidden">
 
-  <main>
-    <section class="hero">
-      <h2>Fresh cookies, every day ✨</h2>
-      <p>Pick a service below and generate your files. <span class="emoji">👇</span></p>
-    </section>
+    <!-- Telegram popup -->
+    <div id="tg-popup" class="popup hidden">
+      <div class="popup-inner">
+        <div class="tg-logo">
+          <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="120" cy="120" r="120" fill="#29A9EB"/>
+            <path d="M54 118l132-51c6-2 11 1 9 9l-22 104c-2 7-6 9-12 5l-33-24-16 15c-2 2-3 3-6 3l3-34 62-56c3-3 0-4-4-1l-77 48-33-10c-7-2-7-7 1-10z" fill="#fff"/>
+          </svg>
+        </div>
+        <h3>For more cookies, visit our Telegram channel</h3>
+        <a class="tg-cta" href="https://t.me/kayzerprems" target="_blank" rel="noopener">
+          Click Here 🚀
+        </a>
+        <button id="popup-close" class="btn-ghost">Maybe later</button>
+      </div>
+    </div>
 
-    <section class="services">
-      <button class="service-card" data-service="netflix">
-        <span class="service-emoji">🎬</span>
-        <span class="service-name">Netflix</span>
-        <span class="service-count" id="count-netflix">0 files</span>
-      </button>
-      <button class="service-card" data-service="crunchyroll">
-        <span class="service-emoji">🍥</span>
-        <span class="service-name">Crunchyroll</span>
-        <span class="service-count" id="count-crunchyroll">0 files</span>
-      </button>
-      <button class="service-card" data-service="primevideo">
-        <span class="service-emoji">📺</span>
-        <span class="service-name">Prime Video</span>
-        <span class="service-count" id="count-primevideo">0 files</span>
-      </button>
-      <button class="service-card" data-service="hbomax">
-        <span class="service-emoji">🎭</span>
-        <span class="service-name">HBO Max</span>
-        <span class="service-count" id="count-hbomax">0 files</span>
-      </button>
-      <button class="service-card" data-service="spotify">
-        <span class="service-emoji">🎵</span>
-        <span class="service-name">Spotify</span>
-        <span class="service-count" id="count-spotify">0 files</span>
-      </button>
-      <button class="service-card" data-service="disneyplus">
-        <span class="service-emoji">🏰</span>
-        <span class="service-name">Disney+</span>
-        <span class="service-count" id="count-disneyplus">0 files</span>
-      </button>
-    </section>
+    <!-- Note modal -->
+    <div id="note-modal" class="popup hidden">
+      <div class="popup-inner note-inner">
+        <div class="note-icon">📝</div>
+        <h3>Important Note</h3>
+        <p class="note-text">
+          Cookies can be either working or expired — there's no way to know for sure until you test them.
+          Use a cookie checker to verify if a cookie is still alive before relying on it.
+          That said, the admin uploads fresh, working cookies every day,
+          so always grab the <strong>latest</strong> one from the list. 🍪✨
+        </p>
+        <button id="note-close" class="btn-primary">Got it 👍</button>
+      </div>
+    </div>
 
-    <section id="result-panel" class="result-panel hidden">
-      <h2 id="result-title">Results</h2>
-      <p id="result-empty" class="empty hidden">No files available right now 😴</p>
-      <ul id="result-list" class="result-list"></ul>
-    </section>
-  </main>
+    <header class="site-header">
+      <h1>🍪 Cookie Generator</h1>
+      <nav>
+        <a href="index.html">🏠 Home</a>
+        <a id="tutorial-link" href="#" target="_blank" rel="noopener">📖 Tutorial</a>
+        <a href="https://t.me/kayzerprems" target="_blank" rel="noopener">✈️ Telegram</a>
+        <a href="#" id="note-link">📝 Note</a>
+      </nav>
+    </header>
 
-  <footer class="site-footer">
-    <p>Made with 💜 by Kayzer&nbsp;·&nbsp; <span id="year"></span></p>
-  </footer>
+    <main>
+      <section class="hero">
+        <h2>Fresh cookies, every day ✨</h2>
+        <p>Pick a service below and generate your files. <span class="emoji">👇</span></p>
+      </section>
+
+      <section class="services">
+        <button class="service-card" data-service="netflix">
+          <span class="service-emoji">🎬</span>
+          <span class="service-name">Netflix</span>
+          <span class="service-count" id="count-netflix">0 files</span>
+        </button>
+        <button class="service-card" data-service="crunchyroll">
+          <span class="service-emoji">🍥</span>
+          <span class="service-name">Crunchyroll</span>
+          <span class="service-count" id="count-crunchyroll">0 files</span>
+        </button>
+        <button class="service-card" data-service="primevideo">
+          <span class="service-emoji">📺</span>
+          <span class="service-name">Prime Video</span>
+          <span class="service-count" id="count-primevideo">0 files</span>
+        </button>
+        <button class="service-card" data-service="hbomax">
+          <span class="service-emoji">🎭</span>
+          <span class="service-name">HBO Max</span>
+          <span class="service-count" id="count-hbomax">0 files</span>
+        </button>
+        <button class="service-card" data-service="spotify">
+          <span class="service-emoji">🎵</span>
+          <span class="service-name">Spotify</span>
+          <span class="service-count" id="count-spotify">0 files</span>
+        </button>
+        <button class="service-card" data-service="disneyplus">
+          <span class="service-emoji">🏰</span>
+          <span class="service-name">Disney+</span>
+          <span class="service-count" id="count-disneyplus">0 files</span>
+        </button>
+      </section>
+
+      <section id="result-panel" class="result-panel hidden">
+        <h2 id="result-title">Results</h2>
+        <p id="result-empty" class="empty hidden">No files available right now 😴</p>
+        <ul id="result-list" class="result-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Made with 💜 &nbsp;·&nbsp; <span id="year"></span></p>
+    </footer>
+  </div>
 
   <script src="js/main.js"></script>
 </body>
-</html>
+  </html>
