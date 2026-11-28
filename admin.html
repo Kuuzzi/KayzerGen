@@ -19,6 +19,28 @@
   </header>
 
   <main>
+    <!-- ============ KEY GENERATOR ============ -->
+    <section class="admin-section">
+      <h2>🔑 Access Keys</h2>
+      <p class="admin-hint">Generate keys for users. Each key unlocks the site once entered on the front page.</p>
+
+      <form id="key-gen-form" class="admin-form">
+        <label>
+          Number of keys to generate
+          <input type="number" id="key-count" min="1" max="100" value="1" />
+        </label>
+        <button type="submit" class="btn-primary">🔑 Generate</button>
+      </form>
+
+      <div id="key-output" class="key-output hidden">
+        <p class="key-output-label">Generated keys (click to copy):</p>
+        <div id="key-output-list" class="key-output-list"></div>
+      </div>
+
+      <div id="key-manage" class="key-manage"></div>
+    </section>
+
+    <!-- ============ FILE UPLOAD ============ -->
     <section class="admin-section">
       <h2>📤 Upload Cookie File</h2>
       <form id="upload-form" class="admin-form">
@@ -50,6 +72,7 @@
       </form>
     </section>
 
+    <!-- ============ FILE MANAGE ============ -->
     <section class="admin-section">
       <h2>🗂️ Manage Files</h2>
       <div id="admin-list" class="admin-list"></div>
@@ -57,7 +80,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Made with 💜 by Kayzer &nbsp;·&nbsp; <span id="year"></span></p>
+    <p>Made with 💜 &nbsp;·&nbsp; <span id="year"></span></p>
   </footer>
 
   <script src="js/admin.js"></script>
