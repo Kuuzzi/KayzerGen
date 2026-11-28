@@ -45,7 +45,6 @@ body {
 
 .site-header, main, .site-footer { position: relative; z-index: 1; }
 
-/* Announcement */
 .announcement {
   position: relative; z-index: 5;
   background: linear-gradient(90deg, #ff4fd8, #9b5bff, #4f8cff);
@@ -59,7 +58,6 @@ body {
 }
 .announcement-close:hover { opacity: 1; }
 
-/* Lock gate */
 .lock-gate {
   position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
   padding: 1.5rem; background: radial-gradient(circle at 30% 20%, #1a1440 0%, #0c0a1e 60%, #08061a 100%);
@@ -138,7 +136,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
 .hero p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
 .request-btn { margin-top: 0.5rem; }
 
-/* Latest uploads */
 .latest-strip {
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 2rem;
@@ -263,7 +260,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
 
 .empty { color: var(--muted); font-style: italic; }
 
-/* Updates section */
 .updates-section {
   margin-top: 2.75rem; background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem;
@@ -285,7 +281,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
 .updates-list li .u-date { color: var(--muted); font-size: 0.72rem; white-space: nowrap; min-width: 90px; }
 .updates-list li .u-text { flex: 1; }
 
-/* Telegram banner */
 .tg-banner {
   position: relative; z-index: 5; max-width: 1040px; margin: 0 auto 1.5rem;
   background: linear-gradient(135deg, #29A9EB22, #4fe0ff22);
@@ -307,7 +302,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
 }
 .tg-banner-close:hover { color: var(--text); }
 
-/* Admin */
 .admin-section {
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 1.6rem; margin-bottom: 2rem;
@@ -341,7 +335,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
   padding: 0.4rem 0.85rem; margin-right: 0.75rem; font-weight: 600; cursor: pointer;
 }
 
-/* Stats */
 .stats-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 1rem; margin-bottom: 2rem;
@@ -358,7 +351,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
 }
 .stat-label { color: var(--muted); font-size: 0.78rem; font-weight: 500; }
 
-/* Backup */
 .backup-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .file-label { cursor: pointer; display: inline-block; }
 
@@ -368,7 +360,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
 }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-/* Bulk */
 .bulk-bar {
   display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;
   flex-wrap: wrap;
@@ -424,7 +415,6 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
 .admin-item .info .src { color: var(--muted); font-size: 0.75rem; word-break: break-all; }
 .admin-item .actions { display: flex; gap: 0.5rem; align-items: center; }
 
-/* Popup */
 .popup {
   position: fixed; inset: 0; background: rgba(5, 3, 18, 0.75);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -469,4 +459,8 @@ main { flex: 1; max-width: 1040px; margin: 0 auto; padding: 3rem 1.5rem; width: 
   border-radius: 12px; transition: transform 0.15s, box-shadow 0.2s;
   box-shadow: 0 8px 28px -8px rgba(41, 169, 235, 0.7);
 }
-.tg-cta:hover { transform: translateY(-2px); box-shadow: 0 12
+.tg-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 36px -8px rgba(41, 169, 235, 0.9); }
+
+.site-footer {
+  text-align: center; padding: 1.6rem; color: var(--muted); font-size: 0.82rem;
+  border-top: 1px solid 
