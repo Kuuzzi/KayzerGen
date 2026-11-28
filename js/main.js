@@ -84,12 +84,19 @@ function showLock() {
   document.getElementById("lock-gate").classList.remove("hidden");
   document.getElementById("site-content").classList.add("hidden");
 }
-function handleKeySubmit(e) {
+
+/* ---------- THE FIX #1: await shared data before comparing ---------- */
+async function handleKeySubmit(e) {
   e.preventDefault();
   const input = document.getElementById("key-input");
   const error = document.getElementById("key-error");
   const entered = input.value.trim().toUpperCase();
   if (!entered) return;
+
+  // Make sure shared data is loaded before comparing keys
+  if (!SHARED_LOADED) await loadSharedData();
+  if (!SHARED_DATA) await loadSharedData();
+
   const match = loadKeys().find(k => k.value.toUpperCase() === entered);
   if (match) {
     sessionStorage.setItem(UNLOCK_KEY, "1");
@@ -366,6 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("key-form").addEventListener("submit", handleKeySubmit);
 
+  /* ---------- THE FIX #2: gate only appears after fetch resolves ---------- */
   (async () => {
     await loadSharedData();
     if (isUnlocked()) { showSite(); bootSite(); }
