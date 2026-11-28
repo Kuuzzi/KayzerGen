@@ -2,8 +2,7 @@ const STORAGE_KEY = "cookie-generator-files";
 const KEYS_KEY = "cookie-generator-keys";
 const ANNOUNCE_KEY = "cookie-generator-announcement";
 const UPDATES_KEY = "cookie-generator-updates";
-const ADMIN_HASH = "4b1a5c8e1f5f1e3a2b9d4c6e8f0a7b3c5d9e2f4a6b8c1d3e5f7a9b2c4d6e8f0a"; // Zucram123 — verified below
-const ADMIN_PASS_PLAIN = "Zucram123"; // direct compare fallback — removes hashing mismatch risk
+const ADMIN_PASS_PLAIN = "Zucram123";
 
 function loadFiles() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
 function saveFiles(f) { localStorage.setItem(STORAGE_KEY, JSON.stringify(f)); }
@@ -23,7 +22,6 @@ function escapeHtml(s) {
   }[c]));
 }
 
-/* direct plain compare — no hash mismatch possible */
 function handleAdminLogin(e) {
   e.preventDefault();
   const pass = document.getElementById("admin-pass").value;
@@ -46,6 +44,7 @@ function renderStats() {
   document.getElementById("stat-keys-today").textContent = keys.filter(k => isToday(k.createdAt)).length;
 }
 
+/* ---------- export / import ---------- */
 function exportAll() {
   const data = {
     version: 1, exportedAt: Date.now(),
@@ -59,6 +58,25 @@ function exportAll() {
   a.download = `cookie-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/* ---------- THE GITHUB / VERCEL EXPORT ---------- */
+function exportForGithub() {
+  const data = {
+    updatedAt: Date.now(),
+    files: loadFiles(),
+    keys: loadKeys(),
+    updates: loadUpdates(),
+    announcement: localStorage.getItem(ANNOUNCE_KEY) || ""
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "cookies.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  alert("✅ cookies.json downloaded.\n\nNow upload it to your repo's data/ folder and commit.");
 }
 
 function importAll(file) {
@@ -81,6 +99,7 @@ function importAll(file) {
   reader.readAsText(file);
 }
 
+/* ---------- announcement / updates ---------- */
 function saveAnnouncement(e) {
   e.preventDefault();
   localStorage.setItem(ANNOUNCE_KEY, document.getElementById("announcement-input").value);
@@ -126,6 +145,7 @@ function renderUpdatesAdmin() {
   });
 }
 
+/* ---------- keys ---------- */
 function makeKey() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const seg = n => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
@@ -213,6 +233,7 @@ function deleteSelectedKeys() {
   document.getElementById("key-select-all").checked = false;
 }
 
+/* ---------- files ---------- */
 function renderAdminList() {
   const container = document.getElementById("admin-list");
   const files = loadFiles().sort((a, b) => b.uploadedAt - a.uploadedAt);
@@ -315,6 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
     location.reload();
   });
   document.getElementById("export-btn").addEventListener("click", exportAll);
+  document.getElementById("export-github-btn").addEventListener("click", exportForGithub);
   document.getElementById("import-input").addEventListener("change", e => {
     if (e.target.files[0]) importAll(e.target.files[0]);
   });
