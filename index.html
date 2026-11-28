@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Generator</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Telegram popup -->
+  <div id="tg-popup" class="popup hidden">
+    <div class="popup-inner">
+      <h3>For more cookies, visit our Telegram channel</h3>
+      <a href="https://t.me/kayzerprems" target="_blank" rel="noopener">t.me/kayzerprems</a>
+      <button id="popup-close" class="btn-ghost">Close</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <h1>Cookie Generator</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="admin.html">Admin</a>
+      <a id="tutorial-link" href="#" target="_blank" rel="noopener">Tutorial</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p>Pick a service below and generate your cookies.</p>
+    </section>
+
+    <section class="services">
+      <button class="service-card" data-service="netflix">
+        <span class="service-name">Netflix</span>
+        <span class="service-count" id="count-netflix">0 files</span>
+      </button>
+      <button class="service-card" data-service="crunchyroll">
+        <span class="service-name">Crunchyroll</span>
+        <span class="service-count" id="count-crunchyroll">0 files</span>
+      </button>
+      <button class="service-card" data-service="primevideo">
+        <span class="service-name">Prime Video</span>
+        <span class="service-count" id="count-primevideo">0 files</span>
+      </button>
+      <button class="service-card" data-service="hbomax">
+        <span class="service-name">HBO Max</span>
+        <span class="service-count" id="count-hbomax">0 files</span>
+      </button>
+      <button class="service-card" data-service="spotify">
+        <span class="service-name">Spotify</span>
+        <span class="service-count" id="count-spotify">0 files</span>
+      </button>
+      <button class="service-card" data-service="disneyplus">
+        <span class="service-name">Disney+</span>
+        <span class="service-count" id="count-disneyplus">0 files</span>
+      </button>
+    </section>
+
+    <section id="result-panel" class="result-panel hidden">
+      <h2 id="result-title">Results</h2>
+      <p id="result-empty" class="empty hidden">No files available right now.</p>
+      <ul id="result-list" class="result-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="year"></span> Cookie Generator</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
