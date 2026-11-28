@@ -8,23 +8,26 @@ const TELEGRAM = "https://t.me/kayzerprems";
 
 /* ============================================================
    SHARED DATA — fetched from data/cookies.json on the repo.
-   This is what makes keys + files work on EVERY device.
-   If the file is missing, falls back to localStorage.
+   Retries on failure. Marks loaded only when data arrives.
    ============================================================ */
 const SHARED_JSON_URL = "data/cookies.json";
 let SHARED_DATA = null;
 let SHARED_LOADED = false;
 
 async function loadSharedData() {
-  if (SHARED_LOADED) return SHARED_DATA;
-  SHARED_LOADED = true;
+  if (SHARED_LOADED && SHARED_DATA) return SHARED_DATA;
   try {
     const res = await fetch(SHARED_JSON_URL + "?v=" + Date.now());
-    if (res.ok) SHARED_DATA = await res.json();
+    if (res.ok) {
+      SHARED_DATA = await res.json();
+      SHARED_LOADED = true;
+      return SHARED_DATA;
+    }
   } catch (e) {
     SHARED_DATA = null;
   }
-  return SHARED_DATA;
+  SHARED_LOADED = false;
+  return null;
 }
 
 /* ---------- loaders (shared first, then localStorage) ---------- */
@@ -85,7 +88,6 @@ function showLock() {
   document.getElementById("site-content").classList.add("hidden");
 }
 
-/* ---------- THE FIX #1: await shared data before comparing ---------- */
 async function handleKeySubmit(e) {
   e.preventDefault();
   const input = document.getElementById("key-input");
@@ -93,9 +95,7 @@ async function handleKeySubmit(e) {
   const entered = input.value.trim().toUpperCase();
   if (!entered) return;
 
-  // Make sure shared data is loaded before comparing keys
-  if (!SHARED_LOADED) await loadSharedData();
-  if (!SHARED_DATA) await loadSharedData();
+  if (!SHARED_LOADED || !SHARED_DATA) await loadSharedData();
 
   const match = loadKeys().find(k => k.value.toUpperCase() === entered);
   if (match) {
@@ -373,7 +373,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("key-form").addEventListener("submit", handleKeySubmit);
 
-  /* ---------- THE FIX #2: gate only appears after fetch resolves ---------- */
   (async () => {
     await loadSharedData();
     if (isUnlocked()) { showSite(); bootSite(); }
