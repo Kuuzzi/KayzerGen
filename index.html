@@ -3,56 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cookie Generator</title>
+  <title>🍪 Cookie Generator</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
   <!-- Telegram popup -->
   <div id="tg-popup" class="popup hidden">
     <div class="popup-inner">
+      <div class="tg-logo">
+        <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="120" cy="120" r="120" fill="#29A9EB"/>
+          <path d="M54 118l132-51c6-2 11 1 9 9l-22 104c-2 7-6 9-12 5l-33-24-16 15c-2 2-3 3-6 3l3-34 62-56c3-3 0-4-4-1l-77 48-33-10c-7-2-7-7 1-10z" fill="#fff"/>
+        </svg>
+      </div>
       <h3>For more cookies, visit our Telegram channel</h3>
-      <a href="https://t.me/kayzerprems" target="_blank" rel="noopener">t.me/kayzerprems</a>
-      <button id="popup-close" class="btn-ghost">Close</button>
+      <a class="tg-cta" href="https://t.me/kayzerprems" target="_blank" rel="noopener">
+        Click Here 🚀
+      </a>
+      <button id="popup-close" class="btn-ghost">Maybe later</button>
     </div>
   </div>
 
   <header class="site-header">
-    <h1>Cookie Generator</h1>
+    <h1>🍪 Cookie Generator</h1>
     <nav>
       <a href="index.html">Home</a>
-      <a href="admin.html">Admin</a>
-      <a id="tutorial-link" href="#" target="_blank" rel="noopener">Tutorial</a>
+      <a id="tutorial-link" href="#" target="_blank" rel="noopener">📖 Tutorial</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <p>Pick a service below and generate your cookies.</p>
+      <h2>Fresh cookies, every day ✨</h2>
+      <p>Pick a service below and generate your files. <span class="emoji">👇</span></p>
     </section>
 
     <section class="services">
       <button class="service-card" data-service="netflix">
+        <span class="service-emoji">🎬</span>
         <span class="service-name">Netflix</span>
         <span class="service-count" id="count-netflix">0 files</span>
       </button>
       <button class="service-card" data-service="crunchyroll">
+        <span class="service-emoji">🍥</span>
         <span class="service-name">Crunchyroll</span>
         <span class="service-count" id="count-crunchyroll">0 files</span>
       </button>
       <button class="service-card" data-service="primevideo">
+        <span class="service-emoji">📺</span>
         <span class="service-name">Prime Video</span>
         <span class="service-count" id="count-primevideo">0 files</span>
       </button>
       <button class="service-card" data-service="hbomax">
+        <span class="service-emoji">🎭</span>
         <span class="service-name">HBO Max</span>
         <span class="service-count" id="count-hbomax">0 files</span>
       </button>
       <button class="service-card" data-service="spotify">
+        <span class="service-emoji">🎵</span>
         <span class="service-name">Spotify</span>
         <span class="service-count" id="count-spotify">0 files</span>
       </button>
       <button class="service-card" data-service="disneyplus">
+        <span class="service-emoji">🏰</span>
         <span class="service-name">Disney+</span>
         <span class="service-count" id="count-disneyplus">0 files</span>
       </button>
@@ -60,13 +78,13 @@
 
     <section id="result-panel" class="result-panel hidden">
       <h2 id="result-title">Results</h2>
-      <p id="result-empty" class="empty hidden">No files available right now.</p>
+      <p id="result-empty" class="empty hidden">No files available right now 😴</p>
       <ul id="result-list" class="result-list"></ul>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>&copy; <span id="year"></span> Cookie Generator</p>
+    <p>Made with 💜 by Kayzer&nbsp;·&nbsp; <span id="year"></span></p>
   </footer>
 
   <script src="js/main.js"></script>
