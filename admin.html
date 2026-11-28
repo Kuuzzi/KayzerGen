@@ -11,7 +11,6 @@
   <div class="bg-glow bg-glow-1"></div>
   <div class="bg-glow bg-glow-2"></div>
 
-  <!-- Admin password gate -->
   <div id="admin-gate" class="lock-gate">
     <div class="lock-card">
       <div class="lock-icon">🛡️</div>
@@ -35,55 +34,33 @@
     </header>
 
     <main>
-      <!-- Stats dashboard -->
       <section class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-num" id="stat-files">0</span>
-          <span class="stat-label">📄 Total Files</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-num" id="stat-keys">0</span>
-          <span class="stat-label">🔑 Total Keys</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-num" id="stat-today">0</span>
-          <span class="stat-label">📅 Files Today</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-num" id="stat-keys-today">0</span>
-          <span class="stat-label">🆕 Keys Today</span>
-        </div>
+        <div class="stat-card"><span class="stat-num" id="stat-files">0</span><span class="stat-label">📄 Total Files</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-keys">0</span><span class="stat-label">🔑 Total Keys</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-today">0</span><span class="stat-label">📅 Files Today</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-keys-today">0</span><span class="stat-label">🆕 Keys Today</span></div>
       </section>
 
-      <!-- Backup / restore -->
       <section class="admin-section">
         <h2>📦 Backup & Restore</h2>
         <p class="admin-hint">Export everything to a JSON file, or import a previous backup.</p>
         <div class="backup-row">
           <button id="export-btn" class="btn-primary">📦 Export All</button>
-          <label class="btn-ghost file-label">
-            📥 Import
-            <input type="file" id="import-input" accept="application/json" hidden />
-          </label>
+          <label class="btn-ghost file-label">📥 Import<input type="file" id="import-input" accept="application/json" hidden /></label>
         </div>
       </section>
 
-      <!-- Announcement + updates -->
       <section class="admin-section">
         <h2>📣 Announcement & Updates</h2>
         <form id="announcement-form" class="admin-form">
-          <label>
-            Announcement banner (leave empty to hide)
+          <label>Announcement banner (leave empty to hide)
             <input type="text" id="announcement-input" placeholder="🎉 New Spotify cookies added today!" />
           </label>
           <button type="submit" class="btn-primary">💾 Save Announcement</button>
         </form>
-
         <div class="divider"><span>update log</span></div>
-
         <form id="update-form" class="admin-form">
-          <label>
-            New update entry
+          <label>New update entry
             <input type="text" id="update-input" placeholder="Added 20 fresh Netflix cookies" />
           </label>
           <button type="submit" class="btn-primary">➕ Post Update</button>
@@ -91,13 +68,11 @@
         <div id="updates-admin-list" class="admin-list updates-admin-list"></div>
       </section>
 
-      <!-- Key generator -->
       <section class="admin-section">
         <h2>🔑 Access Keys</h2>
         <p class="admin-hint">Generate keys for users. Each key unlocks the site once entered on the front page.</p>
         <form id="key-gen-form" class="admin-form">
-          <label>
-            Number of keys to generate
+          <label>Number of keys to generate
             <input type="number" id="key-count" min="1" max="100" value="1" />
           </label>
           <button type="submit" class="btn-primary">🔑 Generate</button>
@@ -113,13 +88,11 @@
         <div id="key-manage" class="key-manage"></div>
       </section>
 
-      <!-- File upload -->
       <section class="admin-section">
         <h2>📤 Upload Cookie Files</h2>
         <p class="admin-hint">Drop one or many .txt files at once, or paste a link.</p>
         <form id="upload-form" class="admin-form">
-          <label>
-            Service
+          <label>Service
             <select id="service-select">
               <option value="netflix">Netflix</option>
               <option value="crunchyroll">Crunchyroll</option>
@@ -129,20 +102,17 @@
               <option value="disneyplus">Disney+</option>
             </select>
           </label>
-          <label>
-            Upload .txt files (multiple allowed)
+          <label>Upload .txt files (multiple allowed)
             <input type="file" id="file-input" accept=".txt" multiple />
           </label>
           <div class="divider"><span>or</span></div>
-          <label>
-            Paste a link
+          <label>Paste a link
             <input type="url" id="link-input" placeholder="https://..." />
           </label>
           <button type="submit" class="btn-primary">➕ Add</button>
         </form>
       </section>
 
-      <!-- File manage -->
       <section class="admin-section">
         <h2>🗂️ Manage Files</h2>
         <div class="bulk-bar">
