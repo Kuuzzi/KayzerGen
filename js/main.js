@@ -1,12 +1,11 @@
 const STORAGE_KEY = "cookie-generator-files";
 const KEYS_KEY = "cookie-generator-keys";
-const UNLOCK_KEY = "cookie-generator-unlocked";
+const UNLOCK_KEY = "cookie-generator-unlocked"; // sessionStorage now
 const ANNOUNCE_KEY = "cookie-generator-announcement";
 const UPDATES_KEY = "cookie-generator-updates";
 const TUTORIAL_URL = ""; // <-- paste your tutorial link here
 const TELEGRAM = "https://t.me/kayzerprems";
 
-/* ---------- storage ---------- */
 function loadFiles() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
   catch { return []; }
@@ -28,8 +27,7 @@ function timeAgo(ts) {
   if (m < 60) return m + "m ago";
   const h = Math.floor(m / 60);
   if (h < 24) return h + "h ago";
-  const d = Math.floor(h / 24);
-  return d + "d ago";
+  return Math.floor(h / 24) + "d ago";
 }
 function isNew(ts) { return Date.now() - ts < 24 * 60 * 60 * 1000; }
 function fileSize(f) {
@@ -44,8 +42,8 @@ function escapeHtml(s) {
   }[c]));
 }
 
-/* ---------- lock ---------- */
-function isUnlocked() { return localStorage.getItem(UNLOCK_KEY) === "1"; }
+/* sessionStorage lock — refresh = re-prompt */
+function isUnlocked() { return sessionStorage.getItem(UNLOCK_KEY) === "1"; }
 function showSite() {
   document.getElementById("lock-gate").classList.add("hidden");
   document.getElementById("site-content").classList.remove("hidden");
@@ -62,7 +60,7 @@ function handleKeySubmit(e) {
   if (!entered) return;
   const match = loadKeys().find(k => k.value.toUpperCase() === entered);
   if (match) {
-    localStorage.setItem(UNLOCK_KEY, "1");
+    sessionStorage.setItem(UNLOCK_KEY, "1");
     error.classList.add("hidden");
     input.value = "";
     showSite();
@@ -72,15 +70,13 @@ function handleKeySubmit(e) {
   }
 }
 
-/* ---------- render ---------- */
 function renderCounts() {
   const files = loadFiles();
   const services = ["netflix", "crunchyroll", "primevideo", "hbomax", "spotify", "disneyplus"];
   services.forEach(s => {
     const sf = files.filter(f => f.service === s);
-    const count = sf.length;
     const el = document.getElementById("count-" + s);
-    if (el) el.textContent = count + (count === 1 ? " file" : " files");
+    if (el) el.textContent = sf.length + (sf.length === 1 ? " file" : " files");
     const up = document.getElementById("updated-" + s);
     if (up) {
       if (sf.length) {
@@ -97,10 +93,7 @@ function renderLatest() {
   const files = loadFiles().sort((a, b) => b.uploadedAt - a.uploadedAt).slice(0, 5);
   if (!files.length) { strip.classList.add("hidden"); return; }
   strip.classList.remove("hidden");
-  const labels = {
-    netflix: "Netflix", crunchyroll: "Crunchyroll", primevideo: "Prime Video",
-    hbomax: "HBO Max", spotify: "Spotify", disneyplus: "Disney+"
-  };
+  const labels = { netflix: "Netflix", crunchyroll: "Crunchyroll", primevideo: "Prime Video", hbomax: "HBO Max", spotify: "Spotify", disneyplus: "Disney+" };
   list.innerHTML = "";
   files.forEach(f => {
     const item = document.createElement("div");
@@ -120,15 +113,10 @@ function renderResults(service) {
   const empty = document.getElementById("result-empty");
   const title = document.getElementById("result-title");
 
-  const files = loadFiles()
-    .filter(f => f.service === service)
-    .sort((a, b) => b.uploadedAt - a.uploadedAt)
-    .slice(0, 5);
+  const files = loadFiles().filter(f => f.service === service)
+    .sort((a, b) => b.uploadedAt - a.uploadedAt).slice(0, 5);
 
-  const labels = {
-    netflix: "Netflix", crunchyroll: "Crunchyroll", primevideo: "Prime Video",
-    hbomax: "HBO Max", spotify: "Spotify", disneyplus: "Disney+"
-  };
+  const labels = { netflix: "Netflix", crunchyroll: "Crunchyroll", primevideo: "Prime Video", hbomax: "HBO Max", spotify: "Spotify", disneyplus: "Disney+" };
   title.textContent = (labels[service] || service) + " — Latest Files";
   list.innerHTML = "";
 
@@ -154,7 +142,6 @@ function renderResults(service) {
     const actions = document.createElement("div");
     actions.className = "actions";
 
-    // Preview
     if (f.data || f.url) {
       const prev = document.createElement("button");
       prev.className = "btn-small";
@@ -176,7 +163,6 @@ function renderResults(service) {
       actions.appendChild(prev);
     }
 
-    // Copy
     const copy = document.createElement("button");
     copy.className = "btn-small";
     copy.textContent = "📋 Copy";
@@ -193,7 +179,6 @@ function renderResults(service) {
     });
     actions.appendChild(copy);
 
-    // Download
     const dl = document.createElement("a");
     dl.className = "btn-primary";
     dl.textContent = "⬇️ Download";
@@ -212,7 +197,6 @@ function renderResults(service) {
   panel.classList.remove("hidden");
 }
 
-/* ---------- updates ---------- */
 function renderUpdates() {
   const section = document.getElementById("updates-section");
   const list = document.getElementById("updates-list");
@@ -230,7 +214,6 @@ function renderUpdates() {
   });
 }
 
-/* ---------- announcement ---------- */
 function renderAnnouncement() {
   const text = localStorage.getItem(ANNOUNCE_KEY);
   const el = document.getElementById("announcement");
@@ -240,13 +223,11 @@ function renderAnnouncement() {
   } else el.classList.add("hidden");
 }
 
-/* ---------- telegram popup / banner ---------- */
 function maybeShowTgPopup() {
   if (sessionStorage.getItem("tg-popup-seen")) return;
   document.getElementById("tg-popup").classList.remove("hidden");
 }
 
-/* ---------- confetti ---------- */
 function fireConfetti() {
   const colors = ["#ff4fd8", "#9b5bff", "#4f8cff", "#4fe0ff", "#3ddc84", "#ffd93d"];
   for (let i = 0; i < 24; i++) {
@@ -264,7 +245,6 @@ function fireConfetti() {
   }
 }
 
-/* ---------- share ---------- */
 async function shareSite() {
   const url = window.location.href;
   if (navigator.share) {
@@ -276,7 +256,6 @@ async function shareSite() {
   } catch { alert(url); }
 }
 
-/* ---------- request modal ---------- */
 function openRequest() {
   document.getElementById("request-modal").classList.remove("hidden");
 }
@@ -291,14 +270,12 @@ function submitRequest(e) {
   e.target.reset();
 }
 
-/* ---------- boot ---------- */
 function bootSite() {
   renderCounts();
   renderLatest();
   renderUpdates();
   renderAnnouncement();
   maybeShowTgPopup();
-  // telegram banner
   if (!sessionStorage.getItem("tg-banner-dismissed")) {
     document.getElementById("tg-banner").classList.remove("hidden");
   }
@@ -314,7 +291,6 @@ document.addEventListener("DOMContentLoaded", () => {
     tut.addEventListener("click", e => { e.preventDefault(); alert("Tutorial link not set yet. 📖"); });
   }
 
-  // note modal
   document.getElementById("note-link").addEventListener("click", e => {
     e.preventDefault();
     document.getElementById("note-modal").classList.remove("hidden");
@@ -323,34 +299,28 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("note-modal").classList.add("hidden");
   });
 
-  // request modal
   document.getElementById("request-open").addEventListener("click", openRequest);
   document.getElementById("request-close").addEventListener("click", () => {
     document.getElementById("request-modal").classList.add("hidden");
   });
   document.getElementById("request-form").addEventListener("submit", submitRequest);
 
-  // tg popup
   document.getElementById("popup-close").addEventListener("click", () => {
     document.getElementById("tg-popup").classList.add("hidden");
     sessionStorage.setItem("tg-popup-seen", "1");
   });
 
-  // tg banner
   document.getElementById("tg-banner-close").addEventListener("click", () => {
     document.getElementById("tg-banner").classList.add("hidden");
     sessionStorage.setItem("tg-banner-dismissed", "1");
   });
 
-  // announcement close
   document.getElementById("announcement-close").addEventListener("click", () => {
     document.getElementById("announcement").classList.add("hidden");
   });
 
-  // share
   document.getElementById("share-btn").addEventListener("click", shareSite);
 
-  // services
   document.querySelectorAll(".service-card").forEach(card => {
     card.addEventListener("click", () => {
       renderResults(card.dataset.service);
@@ -358,8 +328,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // lock
   document.getElementById("key-form").addEventListener("submit", handleKeySubmit);
+
   if (isUnlocked()) { showSite(); bootSite(); }
   else showLock();
 });
